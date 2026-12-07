@@ -33,19 +33,35 @@ load_dotenv()
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or "dev-only-change-me"
 
-db_url = (os.environ.get("DATABASE_URL") or "").strip() or "sqlite:///" + os.path.join(app.instance_path, "mindcare.db")
-if db_url.startswith("postgres://"):  # Render/Heroku style URL
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+
+# Database: DATABASE_URL (or POSTGRES_URL, which Vercel/Neon integrations set) wins.
+# Otherwise SQLite: in instance/ locally, or in /tmp on Vercel (temporary, demo only:
+# Vercel's disk is read-only and /tmp is wiped often, so use Postgres in production).
+db_url = (os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL") or "").strip()
+if not db_url:
+    sqlite_dir = "/tmp" if ON_VERCEL else app.instance_path
+    db_url = "sqlite:///" + os.path.join(sqlite_dir, "mindcare.db")
+    if ON_VERCEL:
+        app.logger.warning("No DATABASE_URL set on Vercel: using temporary SQLite in /tmp. Data WILL be lost.")
+if db_url.startswith("postgres://"):  # Render/Heroku/Neon style URL
     db_url = db_url.replace("postgres://", "postgresql://", 1)
 if db_url.startswith("mysql://"):
     db_url = db_url.replace("mysql://", "mysql+pymysql://", 1)
 app.config["SQLALCHEMY_DATABASE_URI"] = db_url
-app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
+if ON_VERCEL:
+    # Serverless: don't keep connections open between requests.
+    from sqlalchemy.pool import NullPool
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"poolclass": NullPool}
+else:
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"
 app.config["REMEMBER_COOKIE_SECURE"] = app.config["SESSION_COOKIE_SECURE"]
 
-os.makedirs(app.instance_path, exist_ok=True)
+if not ON_VERCEL:
+    os.makedirs(app.instance_path, exist_ok=True)
 db.init_app(app)
 csrf = CSRFProtect(app)
 

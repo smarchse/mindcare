@@ -95,7 +95,18 @@ Without a key the AI Companion still works in a basic rule-based mode, and the A
 
 Notes: free Render services sleep after inactivity (first visit takes about 30 seconds), and Render's free PostgreSQL database expires after a limited period; upgrade it or point `DATABASE_URL` at another database for long-term use.
 
-## 4. Alternative: PythonAnywhere
+## 4. Alternative: Vercel
+
+Vercel's disk is read-only, so you **must** use an online Postgres database.
+
+1. On https://vercel.com: **Add New > Project**, import your GitHub repository. Vercel detects the **Flask** preset; keep the defaults.
+2. Add the environment variables: `SECRET_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_COOKIE_SECURE=1`, and optionally `ANTHROPIC_API_KEY`. Click **Deploy**.
+3. In the project, open **Storage > Create Database > Neon (Postgres)** and connect it to the project. This adds `DATABASE_URL` / `POSTGRES_URL` automatically.
+4. Go to **Deployments**, open the latest one, and click **Redeploy** so the app picks up the database.
+
+Without a database the site still starts, using a temporary SQLite file that Vercel wipes often (demo only).
+
+## 5. Alternative: PythonAnywhere
 
 1. Upload the folder (or `git clone`) into your PythonAnywhere account.
 2. In a Bash console: `pip install --user -r requirements.txt`.
