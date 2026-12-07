@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid px-lg-5 py-4">
+  <div class="row g-4">
+    <aside class="col-lg-2">
+      <h6 class="text-secondary text-uppercase small mb-3">Administration</h6>
+      {% set ep = request.endpoint %}
+      <nav class="nav flex-lg-column admin-nav gap-1">
+        <a class="nav-link {{ 'active' if ep == 'admin_home' }}" href="{{ url_for('admin_home') }}"><i class="bi bi-speedometer2"></i> Overview</a>
+        <a class="nav-link {{ 'active' if ep == 'admin_users' }}" href="{{ url_for('admin_users') }}"><i class="bi bi-people"></i> Users</a>
+        <a class="nav-link {{ 'active' if ep in ('admin_articles','admin_article_edit') }}" href="{{ url_for('admin_articles') }}"><i class="bi bi-journal-text"></i> Articles</a>
+        <a class="nav-link {{ 'active' if ep == 'admin_professionals' }}" href="{{ url_for('admin_professionals') }}"><i class="bi bi-person-badge"></i> Professionals</a>
+        <a class="nav-link {{ 'active' if ep == 'admin_appointments' }}" href="{{ url_for('admin_appointments') }}"><i class="bi bi-calendar-check"></i> Appointments</a>
+      </nav>
+    </aside>
+    <section class="col-lg-10">{% block admin %}{% endblock %}</section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Mental health support for students{% endblock %}
+{% block content %}
+<section class="hero py-5">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge rounded-pill bg-white text-primary border mb-3 px-3 py-2"><i class="bi bi-stars"></i> AI-Powered Mental Health Awareness & Support</span>
+        <h1 class="mb-3">You don't have to carry it alone.</h1>
+        <p class="lead text-secondary mb-4">{{ SITE_NAME }} is a web-based platform for mental health education, emotional support, and AI-assisted guidance. Learn, check in with yourself, talk things through, and find professional help when you need it.</p>
+        <div class="d-flex flex-wrap gap-2">
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg px-4">Go to my dashboard</a>
+          {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-4">Get started free</a>
+          {% endif %}
+          <a href="{{ url_for('chat') }}" class="btn btn-outline-primary btn-lg px-4"><i class="bi bi-chat-heart"></i> Talk to the AI Companion</a>
+        </div>
+        <p class="small text-secondary mt-3 mb-0"><i class="bi bi-shield-lock"></i> Private by design. You control your data and can delete it any time.</p>
+      </div>
+      <div class="col-lg-6">
+        <div class="card hero-card p-4 chat-preview">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="feature-icon fi-blue" style="width:40px;height:40px;font-size:1.1rem"><i class="bi bi-robot"></i></span>
+            <div><strong>MindCare Companion</strong><div class="small text-success"><i class="bi bi-circle-fill" style="font-size:.5rem"></i> Here for you 24/7</div></div>
+          </div>
+          <div class="bubble user mb-2">I have three exams next week and I can't sleep. I feel like I'm going to fail.</div>
+          <div class="bubble assistant mb-2">That sounds like a lot of pressure at once, and it makes sense that your mind won't switch off. Let's make it lighter: would it help to break your revision into small daily goals and try a 2-minute breathing exercise before bed tonight?</div>
+          <div class="bubble user">Yes, can you help me plan?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="text-center mb-5">
+    <h2>Everything you need in one place</h2>
+    <p class="text-secondary">Six tools to help you understand and look after your mental wellbeing.</p>
+  </div>
+  <div class="row g-4">
+    {% set features = [
+      ('learn', 'bi-book-half', 'fi-blue', 'Mental Health Awareness', 'Easy-to-read articles and videos on stress, anxiety, depression, sleep and more.'),
+      ('chat', 'bi-chat-heart', 'fi-teal', 'AI Companion', 'Share how you feel and receive supportive responses and healthy coping ideas, any time.'),
+      ('mood', 'bi-emoji-smile', 'fi-amber', 'Mood Tracker', 'Log daily moods, stress and sleep, and see your weekly and monthly patterns.'),
+      ('assessments', 'bi-clipboard2-pulse', 'fi-violet', 'Self-Assessment', 'Validated questionnaires (PHQ-9, GAD-7, WHO-5) with clear, kind explanations.'),
+      ('support', 'bi-person-heart', 'fi-pink', 'Professional Support', 'Find counsellors and request an appointment, anonymously if you prefer.'),
+      ('crisis', 'bi-life-preserver', 'fi-red', 'Crisis Help', 'Emergency numbers and step-by-step guidance for when things feel overwhelming.'),
+    ] %}
+    {% for ep, icon, cls, title, text in features %}
+    <div class="col-md-6 col-lg-4">
+      <a href="{{ url_for(ep) }}" class="card card-hover h-100 p-4 text-decoration-none text-reset">
+        <span class="feature-icon {{ cls }} mb-3"><i class="bi {{ icon }}"></i></span>
+        <h5>{{ title }}</h5>
+        <p class="text-secondary mb-0">{{ text }}</p>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="bg-soft py-5">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <h2>How it works</h2>
+        <p class="text-secondary">Simple steps toward better awareness of your wellbeing.</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          {% for n, t, d in [(1,'Create a free account','Use a nickname if you like.'),(2,'Check in daily','Log your mood in under 30 seconds.'),(3,'Learn & talk','Read guides or chat with the AI Companion.'),(4,'Get support','Book a counsellor when you need more help.')] %}
+          <div class="col-sm-6">
+            <div class="card p-3 h-100">
+              <div class="d-flex gap-3">
+                <span class="badge rounded-circle bg-primary fs-6 d-flex align-items-center justify-content-center" style="width:34px;height:34px">{{ n }}</span>
+                <div><strong>{{ t }}</strong><div class="small text-secondary">{{ d }}</div></div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if articles %}
+<section class="container py-5">
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div><h2 class="mb-1">Latest from Learn</h2><p class="text-secondary mb-0">Reliable, practical mental health information.</p></div>
+    <a href="{{ url_for('learn') }}" class="btn btn-outline-primary">All articles</a>
+  </div>
+  <div class="row g-4">
+    {% for a in articles %}
+    <div class="col-md-4">{% include "_article_card.html" %}</div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="container pb-4">
+  <div class="card p-4 p-lg-5 text-center" style="background:linear-gradient(135deg,#4f6df5,#2bb5a3);border:none">
+    <h2 class="text-white">Take two minutes for yourself</h2>
+    <p class="text-white-50 mb-4">Try a guided breathing exercise right now. No account needed.</p>
+    <div><a href="{{ url_for('relax') }}" class="btn btn-light btn-lg px-4"><i class="bi bi-wind"></i> Start breathing exercise</a></div>
+  </div>
+</section>
+{% endblock %}

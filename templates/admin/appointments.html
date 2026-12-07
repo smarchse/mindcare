@@ -1,0 +1,45 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Appointments{% endblock %}
+{% block admin %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Appointment requests</h1>
+  <div class="btn-group btn-group-sm">
+    {% for s in ['', 'pending', 'confirmed', 'completed', 'cancelled'] %}
+      <a href="{{ url_for('admin_appointments', status=s) }}" class="btn {{ 'btn-primary' if status == s else 'btn-outline-primary' }}">{{ s.title() if s else 'All' }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% for a in appts %}
+<div class="card p-3 mb-3">
+  <div class="row g-3 align-items-start">
+    <div class="col-md-5">
+      <strong>{{ 'Anonymous user' if a.anonymous else a.user.name }}</strong>
+      {% if not a.anonymous %}<span class="small text-secondary">· {{ a.user.email }}</span>{% endif %}
+      <div class="small">→ {{ a.professional.name }}</div>
+      <div class="small text-secondary">Preferred {{ a.preferred_date.strftime('%a %d %b %Y') }} · {{ a.preferred_time }} · {{ a.mode }}</div>
+      <div class="small text-secondary">Requested {{ a.created_at.strftime('%d %b %Y %H:%M') }} UTC</div>
+      {% if a.reason %}<p class="small mt-2 mb-0 p-2 bg-light rounded">{{ a.reason }}</p>{% endif %}
+    </div>
+    <div class="col-md-7">
+      <form method="post" action="{{ url_for('admin_appointments', status=status) }}" class="row g-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="id" value="{{ a.id }}">
+        <div class="col-sm-4">
+          <label class="form-label small mb-1" for="st{{ a.id }}">Status</label>
+          <select class="form-select form-select-sm" id="st{{ a.id }}" name="status">
+            {% for s in ['pending', 'confirmed', 'completed', 'cancelled'] %}<option value="{{ s }}" {{ 'selected' if a.status == s }}>{{ s.title() }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-8">
+          <label class="form-label small mb-1" for="nt{{ a.id }}">Note to user (time, link, place)</label>
+          <input class="form-control form-control-sm" id="nt{{ a.id }}" name="admin_note" value="{{ a.admin_note }}" maxlength="400">
+        </div>
+        <div class="col-12 text-end"><button class="btn btn-sm btn-primary">Update</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card p-5 text-center text-secondary">No appointment requests{{ ' with status ' ~ status if status }}.</div>
+{% endfor %}
+{% endblock %}

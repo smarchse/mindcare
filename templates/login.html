@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 480px">
+  <div class="card p-4 p-lg-5">
+    <h1 class="h3 mb-1">Welcome back</h1>
+    <p class="text-secondary">Log in to continue your wellbeing journey.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label" for="email">Email</label>
+        <input class="form-control" id="email" type="email" name="email" required autocomplete="email" autofocus>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-control" id="password" type="password" name="password" required autocomplete="current-password">
+      </div>
+      <div class="form-check mb-4">
+        <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1">
+        <label class="form-check-label" for="remember">Keep me logged in</label>
+      </div>
+      <button class="btn btn-primary w-100 btn-lg">Log in</button>
+    </form>
+    <p class="text-center small mt-3 mb-0">New here? <a href="{{ url_for('register') }}">Create a free account</a></p>
+  </div>
+</div>
+{% endblock %}

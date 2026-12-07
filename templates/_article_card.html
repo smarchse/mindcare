@@ -1,0 +1,9 @@
+<a href="{{ url_for('article', slug=a.slug) }}" class="card card-hover h-100 p-4 text-decoration-none text-reset">
+  <div class="d-flex justify-content-between mb-2">
+    <span class="badge badge-cat">{{ a.category }}</span>
+    <span class="small text-secondary"><i class="bi bi-clock"></i> {{ a.read_minutes }} min read</span>
+  </div>
+  <h5>{{ a.title }}</h5>
+  <p class="text-secondary small mb-0">{{ a.summary }}</p>
+  {% if a.video_url %}<span class="small text-teal mt-2"><i class="bi bi-play-circle"></i> Includes video</span>{% endif %}
+</a>

@@ -1,0 +1,13 @@
+<script>
+// Two-click confirmation for destructive admin actions (no browser dialogs).
+document.querySelectorAll('.confirm-form').forEach(function (f) {
+  f.addEventListener('submit', function (e) {
+    if (f.dataset.ok) return;
+    e.preventDefault();
+    f.dataset.ok = '1';
+    var b = f.querySelector('button');
+    b.textContent = 'Confirm delete';
+    b.classList.replace('btn-outline-danger', 'btn-danger');
+  });
+});
+</script>

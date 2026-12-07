@@ -1,0 +1,38 @@
+{% extends "admin/_layout.html" %}
+{% block title %}{{ 'Edit' if article.id else 'New' }} article{% endblock %}
+{% block admin %}
+<a href="{{ url_for('admin_articles') }}" class="small"><i class="bi bi-arrow-left"></i> Articles</a>
+<h1 class="h3 mt-2 mb-3">{{ 'Edit article' if article.id else 'New article' }}</h1>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <form method="post" class="card p-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label" for="title">Title</label><input class="form-control" id="title" name="title" value="{{ article.title or '' }}" required maxlength="200"></div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><label class="form-label" for="category">Category</label><input class="form-control" id="category" name="category" value="{{ article.category or '' }}" list="cats" placeholder="e.g. Anxiety">
+          <datalist id="cats"><option>Depression</option><option>Anxiety</option><option>Stress</option><option>Wellbeing</option><option>Support</option><option>Coping skills</option></datalist>
+        </div>
+        <div class="col-md-6"><label class="form-label" for="video">YouTube / video URL <small class="text-secondary">(optional)</small></label><input class="form-control" id="video" name="video_url" value="{{ article.video_url or '' }}" type="url"></div>
+      </div>
+      <div class="mb-3"><label class="form-label" for="summary">Summary</label><textarea class="form-control" id="summary" name="summary" rows="2" maxlength="400">{{ article.summary or '' }}</textarea></div>
+      <div class="mb-3"><label class="form-label" for="body">Body</label><textarea class="form-control font-monospace" id="body" name="body" rows="18" required>{{ article.body or '' }}</textarea></div>
+      <div class="form-check form-switch mb-4">
+        <input class="form-check-input" type="checkbox" id="pub" name="published" value="1" {{ 'checked' if article.published or not article.id }}>
+        <label class="form-check-label" for="pub">Published (visible to everyone)</label>
+      </div>
+      <button class="btn btn-primary">Save article</button>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <div class="card p-4 bg-soft border-0">
+      <h6>Formatting guide</h6>
+      <ul class="small mb-0">
+        <li>Leave a blank line between paragraphs</li>
+        <li>Start a line with <code>## </code> for a heading</li>
+        <li>Start a line with <code>- </code> for a bullet point</li>
+        <li>Wrap text in <code>**double stars**</code> for bold</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

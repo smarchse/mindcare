@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}About & privacy{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 860px">
+  <h1>About {{ SITE_NAME }}</h1>
+  <p class="lead text-secondary">An AI-Powered Mental Health Awareness and Support Website: a web-based platform for mental health education, emotional support, and AI-assisted guidance.</p>
+
+  <h3 class="mt-5">Our goal</h3>
+  <p>To make reliable mental health information and basic emotional support more accessible through technology, and to help people reach professional support when they need it.</p>
+
+  <h3 class="mt-4">What {{ SITE_NAME }} offers</h3>
+  <ul>
+    <li><strong>Awareness:</strong> articles and videos on common mental health topics.</li>
+    <li><strong>AI Companion:</strong> a supportive chatbot for expressing feelings and learning coping strategies.</li>
+    <li><strong>Mood tracking:</strong> daily check-ins with charts to spot patterns.</li>
+    <li><strong>Self-assessment:</strong> validated screening questionnaires (PHQ-9, GAD-7, WHO-5).</li>
+    <li><strong>Professional support:</strong> counsellor directory and appointment requests.</li>
+  </ul>
+
+  <div class="alert alert-warning mt-4">
+    <h5 class="alert-heading"><i class="bi bi-exclamation-triangle"></i> Important</h5>
+    <p class="mb-0">{{ SITE_NAME }} is not a medical service. The AI Companion and self-assessments <strong>do not diagnose</strong> mental health conditions, prescribe medication, or replace a psychologist, counsellor, or doctor. In an emergency, call <strong>112</strong>.</p>
+  </div>
+
+  <h3 class="mt-5" id="privacy">Privacy</h3>
+  <ul>
+    <li>Your mood entries, assessments, and chat history are visible only to you.</li>
+    <li>Administrators see only aggregated statistics, not your personal entries or chat messages. They can see appointment requests you send so they can arrange support (you may request anonymously).</li>
+    <li>You can turn off chat history saving in <a href="{{ url_for('profile') }}">Profile & privacy</a>. When off, conversations are not stored.</li>
+    <li>When the AI Companion is enabled, your chat messages are sent to an AI provider (Anthropic's Claude) to generate replies.</li>
+    <li>If a message contains crisis language, an anonymous flag is recorded so the team can understand how often urgent support is needed.</li>
+    <li>You can delete your account and all associated data at any time.</li>
+  </ul>
+</div>
+{% endblock %}

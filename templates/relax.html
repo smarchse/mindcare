@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Relax{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-4">
+    <h1>Take a breath</h1>
+    <p class="lead text-secondary">A guided breathing exercise to calm your body and mind. Follow the circle.</p>
+  </div>
+  <div class="row justify-content-center g-4">
+    <div class="col-lg-6">
+      <div class="card p-4 p-lg-5 text-center">
+        <div class="mb-3">
+          <label for="pattern" class="form-label fw-bold">Breathing pattern</label>
+          <select id="pattern" class="form-select w-auto mx-auto">
+            <option value="4,0,6,0">Calm breathing (in 4 · out 6)</option>
+            <option value="4,4,4,4">Box breathing (4 · 4 · 4 · 4)</option>
+            <option value="4,7,8,0">Relaxing breath (4 · 7 · 8)</option>
+          </select>
+        </div>
+        <div class="py-4"><div id="circle" class="breath-circle" aria-live="polite">Ready</div></div>
+        <p id="count" class="text-secondary fs-5" aria-hidden="true">&nbsp;</p>
+        <div class="d-flex justify-content-center gap-2">
+          <button id="start" class="btn btn-teal btn-lg px-4"><i class="bi bi-play-fill"></i> Start</button>
+          <button id="stop" class="btn btn-outline-secondary btn-lg px-4" disabled><i class="bi bi-stop-fill"></i> Stop</button>
+        </div>
+        <p class="small text-secondary mt-3 mb-0">Try for 2 to 5 minutes. If you feel dizzy, return to normal breathing.</p>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card p-4 mb-4">
+        <h5><i class="bi bi-hand-index-thumb text-teal"></i> 5-4-3-2-1 grounding</h5>
+        <p class="small text-secondary mb-2">Bring yourself back to the present by noticing:</p>
+        <ol class="small mb-0">
+          <li>5 things you can <strong>see</strong></li>
+          <li>4 things you can <strong>touch</strong></li>
+          <li>3 things you can <strong>hear</strong></li>
+          <li>2 things you can <strong>smell</strong></li>
+          <li>1 thing you can <strong>taste</strong></li>
+        </ol>
+      </div>
+      <div class="card p-4">
+        <h5><i class="bi bi-sun text-teal"></i> Daily calm challenge</h5>
+        <p class="small mb-2" id="challenge"></p>
+        <button class="btn btn-sm btn-outline-primary" id="newChallenge">Another idea</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const circle = document.getElementById('circle');
+  const count = document.getElementById('count');
+  const startBtn = document.getElementById('start');
+  const stopBtn = document.getElementById('stop');
+  const pattern = document.getElementById('pattern');
+  let timer = null, running = false;
+
+  function phases() {
+    const [i, h1, o, h2] = pattern.value.split(',').map(Number);
+    return [['Breathe in', i, true], ['Hold', h1, true], ['Breathe out', o, false], ['Hold', h2, false]].filter(p => p[1] > 0);
+  }
+  function runPhase(list, idx) {
+    if (!running) return;
+    const [label, secs, grow] = list[idx % list.length];
+    circle.textContent = label;
+    circle.style.transitionDuration = secs + 's';
+    circle.classList.toggle('grow', grow);
+    let left = secs;
+    count.textContent = left;
+    timer = setInterval(() => {
+      left -= 1;
+      if (left > 0) { count.textContent = left; return; }
+      clearInterval(timer);
+      runPhase(list, idx + 1);
+    }, 1000);
+  }
+  startBtn.addEventListener('click', () => {
+    running = true; startBtn.disabled = true; stopBtn.disabled = false; pattern.disabled = true;
+    runPhase(phases(), 0);
+  });
+  stopBtn.addEventListener('click', () => {
+    running = false; clearInterval(timer);
+    circle.classList.remove('grow'); circle.textContent = 'Well done'; count.innerHTML = '&nbsp;';
+    startBtn.disabled = false; stopBtn.disabled = true; pattern.disabled = false;
+  });
+
+  const ideas = [
+    'Step outside for 5 minutes and notice the sky, trees, and sounds around you.',
+    'Write down three things that went well today, however small.',
+    'Send a kind message to a friend or family member.',
+    'Put your phone away for the next 30 minutes.',
+    'Drink a glass of water and stretch your shoulders and neck.',
+    'Listen to one song you love, without doing anything else.',
+    'Tidy one small space, like your desk or bag.',
+    'Take a 10-minute walk without your headphones.',
+    'Go to bed 30 minutes earlier tonight.',
+    'Write down one worry, then one small action you can take about it.'
+  ];
+  const ch = document.getElementById('challenge');
+  function pick() { ch.textContent = ideas[Math.floor(Math.random() * ideas.length)]; }
+  document.getElementById('newChallenge').addEventListener('click', pick);
+  pick();
+})();
+</script>
+{% endblock %}

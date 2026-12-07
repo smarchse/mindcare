@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Find support{% endblock %}
+{% block content %}
+<section class="hero py-5">
+  <div class="container">
+    <h1>Professional Support</h1>
+    <p class="lead text-secondary mb-0" style="max-width:720px">Talking to a trained professional can make a real difference. Browse available counsellors and send an appointment request; you can choose to stay anonymous.</p>
+  </div>
+</section>
+<div class="container py-4">
+  <div class="alert alert-danger d-flex gap-2 align-items-center"><i class="bi bi-exclamation-octagon fs-5"></i>
+    <div>Appointment requests are not for emergencies. If you are in danger, call <strong>112</strong> or see <a href="{{ url_for('crisis') }}" class="alert-link">crisis help</a>.</div>
+  </div>
+  <div class="row g-4">
+    {% for p in pros %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card p-4 h-100 d-flex flex-column">
+        <div class="d-flex gap-3 align-items-center mb-3">
+          <span class="feature-icon fi-pink"><i class="bi bi-person-heart"></i></span>
+          <div><h5 class="mb-0">{{ p.name }}</h5><div class="small text-secondary">{{ p.title }}</div></div>
+        </div>
+        {% if p.organization %}<p class="small mb-1"><i class="bi bi-building"></i> {{ p.organization }}</p>{% endif %}
+        {% if p.location %}<p class="small mb-1"><i class="bi bi-geo-alt"></i> {{ p.location }}</p>{% endif %}
+        {% if p.phone %}<p class="small mb-1"><i class="bi bi-telephone"></i> <a href="tel:{{ p.phone }}">{{ p.phone }}</a></p>{% endif %}
+        {% if p.email %}<p class="small mb-1"><i class="bi bi-envelope"></i> {{ p.email }}</p>{% endif %}
+        {% if p.specialties %}<div class="my-2">{% for s in p.specialties.split(',') %}<span class="badge badge-cat me-1 mb-1">{{ s.strip() }}</span>{% endfor %}</div>{% endif %}
+        <p class="small text-secondary mb-3">{% if p.online %}<i class="bi bi-camera-video"></i> Online sessions available{% else %}<i class="bi bi-door-open"></i> In-person{% endif %}</p>
+        {% if current_user.is_authenticated %}
+          <button class="btn btn-primary mt-auto" data-bs-toggle="modal" data-bs-target="#bookModal" data-pro-id="{{ p.id }}" data-pro-name="{{ p.name }}">Request appointment</button>
+        {% else %}
+          <a class="btn btn-outline-primary mt-auto" href="{{ url_for('login', next=url_for('support')) }}">Log in to request</a>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <p class="text-secondary">No professionals are listed yet.</p>
+    {% endfor %}
+  </div>
+
+  {% if current_user.is_authenticated %}
+  <div class="card p-4 mt-5" id="my-requests">
+    <h5>My requests</h5>
+    {% if mine %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Counsellor</th><th>Preferred</th><th>Mode</th><th>Status</th><th>Note from team</th><th></th></tr></thead>
+        <tbody>
+        {% for a in mine %}
+          <tr>
+            <td>{{ a.professional.name }}</td>
+            <td>{{ a.preferred_date.strftime('%d %b %Y') }} {{ a.preferred_time }}</td>
+            <td>{{ a.mode }}</td>
+            <td><span class="badge {{ {'pending':'bg-warning text-dark','confirmed':'bg-success','completed':'bg-secondary','cancelled':'bg-light text-dark border'}[a.status] }}">{{ a.status }}</span></td>
+            <td class="small">{{ a.admin_note or '–' }}</td>
+            <td>
+              {% if a.status in ('pending','confirmed') %}
+              <form method="post" action="{{ url_for('cancel_appointment', appt_id=a.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-secondary">Cancel</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="text-secondary mb-0">You haven't requested an appointment yet.</p>{% endif %}
+  </div>
+
+  <div class="modal fade" id="bookModal" tabindex="-1" aria-labelledby="bookTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" method="post" action="{{ url_for('request_appointment') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="professional_id" id="proId">
+        <div class="modal-header">
+          <h5 class="modal-title" id="bookTitle">Request appointment with <span id="proName"></span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="pdate">Preferred date</label>
+              <input type="date" class="form-control" id="pdate" name="preferred_date" min="{{ today }}" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="ptime">Preferred time</label>
+              <select class="form-select" id="ptime" name="preferred_time">
+                <option>Morning</option><option>Afternoon</option><option>Evening</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="pmode">Session type</label>
+              <select class="form-select" id="pmode" name="mode">
+                <option value="online">Online</option><option value="in-person">In person</option><option value="phone">Phone call</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="reason">What would you like support with? <small class="text-secondary">(optional)</small></label>
+              <textarea class="form-control" id="reason" name="reason" rows="3" maxlength="2000"></textarea>
+            </div>
+            <div class="col-12 form-check ms-1">
+              <input class="form-check-input" type="checkbox" id="anon" name="anonymous" value="1">
+              <label class="form-check-label" for="anon">Keep my name anonymous to the counsellor (we'll contact you through this site)</label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary">Send request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const modal = document.getElementById('bookModal');
+if (modal) modal.addEventListener('show.bs.modal', e => {
+  document.getElementById('proId').value = e.relatedTarget.dataset.proId;
+  document.getElementById('proName').textContent = e.relatedTarget.dataset.proName;
+});
+</script>
+{% endblock %}

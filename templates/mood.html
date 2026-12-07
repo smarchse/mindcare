@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Mood tracker{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="h2">Mood Tracker</h1>
+  <p class="text-secondary">Check in with yourself. Over time you'll see patterns in your mood, stress and sleep.</p>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card p-4">
+        <h5 class="mb-3">How are you feeling today?</h5>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <fieldset class="mb-4">
+            <legend class="form-label fw-bold fs-6">Mood</legend>
+            <div class="mood-picker d-flex justify-content-between flex-wrap">
+              {% for v in [1,2,3,4,5] %}
+                <input type="radio" name="mood" id="m{{ v }}" value="{{ v }}" required>
+                <label for="m{{ v }}">{{ MOOD_EMOJI[v] }}<small>{{ MOOD_LABELS[v] }}</small></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <fieldset class="mb-4">
+            <legend class="form-label fw-bold fs-6">Stress level <small class="text-secondary fw-normal">(1 = none, 5 = very high)</small></legend>
+            <div class="scale-picker d-flex gap-2">
+              {% for v in [1,2,3,4,5] %}
+                <input type="radio" name="stress" id="s{{ v }}" value="{{ v }}" required>
+                <label for="s{{ v }}">{{ v }}</label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <div class="mb-4">
+            <label for="sleep" class="form-label fw-bold">Hours of sleep last night <small class="text-secondary fw-normal">(optional)</small></label>
+            <input type="number" class="form-control w-50" id="sleep" name="sleep_hours" min="0" max="24" step="0.5" placeholder="e.g. 7">
+          </div>
+          <fieldset class="mb-4">
+            <legend class="form-label fw-bold fs-6">What's affecting you? <small class="text-secondary fw-normal">(optional)</small></legend>
+            <div class="tag-check d-flex flex-wrap gap-2">
+              {% for t in tags %}
+                <input type="checkbox" name="tags" id="t{{ loop.index }}" value="{{ t }}">
+                <label for="t{{ loop.index }}">{{ t }}</label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <div class="mb-4">
+            <label for="note" class="form-label fw-bold">Journal note <small class="text-secondary fw-normal">(private, optional)</small></label>
+            <textarea class="form-control" id="note" name="note" rows="3" maxlength="2000" placeholder="Anything you want to remember about today..."></textarea>
+          </div>
+          <button class="btn btn-primary w-100 btn-lg">Save check-in</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <h5 class="mb-0">Your trends</h5>
+          <div class="btn-group btn-group-sm" role="group" aria-label="Range">
+            <button class="btn btn-outline-primary active" data-days="7">Week</button>
+            <button class="btn btn-outline-primary" data-days="30">Month</button>
+            <button class="btn btn-outline-primary" data-days="90">3 months</button>
+          </div>
+        </div>
+        <canvas id="moodChart" height="150" role="img" aria-label="Mood, stress and sleep chart"></canvas>
+        <p id="noData" class="text-secondary text-center my-4 d-none">No entries in this period yet.</p>
+        <div id="tagSummary" class="small mt-3"></div>
+      </div>
+      <div class="card p-4">
+        <h5>Recent entries</h5>
+        {% if entries %}
+          <div class="list-group list-group-flush">
+          {% for e in entries %}
+            <div class="list-group-item px-0">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <span class="fs-4">{{ MOOD_EMOJI[e.mood] }}</span>
+                  <strong>{{ MOOD_LABELS[e.mood] }}</strong>
+                  <span class="text-secondary small">· stress {{ e.stress }}/5{% if e.sleep_hours is not none %} · {{ e.sleep_hours }}h sleep{% endif %}</span>
+                  <div class="small text-secondary">{{ e.day.strftime('%A %d %b %Y') }}</div>
+                  {% if e.tags %}<div class="mt-1">{% for t in e.tags.split(',') %}<span class="badge bg-light text-dark border me-1">{{ t }}</span>{% endfor %}</div>{% endif %}
+                  {% if e.note %}<p class="small mt-2 mb-0">{{ e.note }}</p>{% endif %}
+                </div>
+                <form method="post" action="{{ url_for('mood_delete', entry_id=e.id) }}" onsubmit="return confirmDelete(this)">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-link text-secondary" title="Delete entry" aria-label="Delete entry"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-secondary mb-0">No entries yet. Your first check-in will appear here.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+function confirmDelete(form) {
+  if (form.dataset.ok) return true;
+  const btn = form.querySelector('button');
+  btn.innerHTML = 'Delete?'; btn.classList.replace('text-secondary', 'text-danger');
+  form.dataset.ok = '1';
+  return false;
+}
+(function () {
+  let chart;
+  const url = "{{ url_for('mood_data') }}";
+  function load(days) {
+    fetch(url + '?days=' + days).then(r => r.json()).then(d => {
+      const canvas = document.getElementById('moodChart');
+      const empty = !d.labels.length;
+      canvas.classList.toggle('d-none', empty);
+      document.getElementById('noData').classList.toggle('d-none', !empty);
+      if (chart) chart.destroy();
+      if (!empty) {
+        chart = new Chart(canvas, {
+          data: { labels: d.labels, datasets: [
+            { type: 'line', label: 'Mood (1-5)', data: d.mood, borderColor: '#4f6df5', backgroundColor: 'rgba(79,109,245,.12)', fill: true, tension: .35, yAxisID: 'y' },
+            { type: 'line', label: 'Stress (1-5)', data: d.stress, borderColor: '#e8590c', borderDash: [5, 4], tension: .35, yAxisID: 'y' },
+            { type: 'bar', label: 'Sleep (hours)', data: d.sleep, backgroundColor: 'rgba(43,181,163,.25)', yAxisID: 'y2' }
+          ]},
+          options: {
+            interaction: { mode: 'index', intersect: false },
+            scales: { y: { min: 1, max: 5, ticks: { stepSize: 1 } }, y2: { position: 'right', min: 0, max: 12, grid: { drawOnChartArea: false } } },
+            plugins: { legend: { position: 'bottom' } }
+          }
+        });
+      }
+      const ts = document.getElementById('tagSummary');
+      ts.textContent = '';
+      if (d.tags.length) {
+        const strong = document.createElement('strong');
+        strong.textContent = 'Most common factors: ';
+        ts.appendChild(strong);
+        ts.appendChild(document.createTextNode(d.tags.slice(0, 5).map(t => t[0] + ' (' + t[1] + ')').join(', ')));
+      }
+    });
+  }
+  document.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-days]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); load(b.dataset.days);
+  }));
+  load(7);
+})();
+</script>
+{% endblock %}

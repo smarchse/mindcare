@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Your result{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 820px">
+  {% if risk %}
+  <div class="alert alert-danger p-4">
+    <h4 class="alert-heading"><i class="bi bi-heart-pulse"></i> Your safety matters</h4>
+    <p>You mentioned having thoughts that you would be better off dead or of hurting yourself. Please don't go through this alone.</p>
+    <p class="mb-2">If you are in danger now, call <strong>112</strong>. For support, call the toll-free line <strong>114</strong>, or talk to someone you trust today.</p>
+    <a href="{{ url_for('crisis') }}" class="btn btn-danger">Crisis help</a>
+    <a href="{{ url_for('support') }}" class="btn btn-outline-danger">Request a counsellor</a>
+  </div>
+  {% endif %}
+  <div class="card p-4 p-lg-5 text-center">
+    <div class="small text-secondary">{{ spec.name }}</div>
+    <div class="display-3 fw-bold my-2 text-{{ color }}">{{ score }}{% if kind == 'who5' %}%{% else %}<span class="fs-4 text-secondary">/{{ spec.max }}</span>{% endif %}</div>
+    <span class="badge bg-{{ color }} fs-6 mb-3 {{ 'text-dark' if color in ('warning','info') }}">{{ band }}</span>
+    <p class="lead">{{ message }}</p>
+    <p class="small text-secondary">This is a screening result, not a diagnosis. Only a qualified professional can diagnose a mental health condition.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+      <a href="{{ url_for('chat') }}" class="btn btn-teal"><i class="bi bi-chat-heart"></i> Talk it through</a>
+      <a href="{{ url_for('support') }}" class="btn btn-primary"><i class="bi bi-person-heart"></i> Find a counsellor</a>
+      <a href="{{ url_for('learn') }}" class="btn btn-outline-primary"><i class="bi bi-book"></i> Read helpful guides</a>
+    </div>
+  </div>
+  <p class="text-center mt-4"><a href="{{ url_for('assessments') }}">Back to self-checks</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ spec.name }}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 860px">
+  <a href="{{ url_for('assessments') }}" class="small"><i class="bi bi-arrow-left"></i> All self-checks</a>
+  <h1 class="h2 mt-2">{{ spec.name }}</h1>
+  <p class="text-secondary">{{ spec.about }}</p>
+  <div class="progress mb-4" role="progressbar" aria-label="Progress" style="height:8px"><div id="bar" class="progress-bar" style="width:0%"></div></div>
+  <form method="post" id="assessForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="fw-bold">{{ spec.prompt }}</p>
+    {% for q in spec.questions %}
+    {% set qi = loop.index0 %}
+    <fieldset class="card p-4 mb-3 q-card">
+      <legend class="mb-3">{{ loop.index }}. {{ q }}</legend>
+      <div class="option-row">
+        {% for val, label in spec.options %}
+          <input type="radio" name="q{{ qi }}" id="q{{ qi }}_{{ val }}" value="{{ val }}" required {{ 'checked' if prev.get('q' ~ qi) == val|string }}>
+          <label for="q{{ qi }}_{{ val }}">{{ label }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endfor %}
+    <button class="btn btn-primary btn-lg w-100">See my results</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const form = document.getElementById('assessForm');
+  const total = {{ spec.questions|length }};
+  function update() {
+    const answered = new Set([...form.querySelectorAll('input[type=radio]:checked')].map(i => i.name)).size;
+    document.getElementById('bar').style.width = (answered / total * 100) + '%';
+  }
+  form.addEventListener('change', update); update();
+})();
+</script>
+{% endblock %}

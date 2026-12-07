@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Profile & privacy{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 760px">
+  <h1 class="h2 mb-4">Profile & privacy</h1>
+  <div class="card p-4 mb-4">
+    <h5>Your details</h5>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="update">
+      <div class="mb-3">
+        <label class="form-label" for="name">Name or nickname</label>
+        <input class="form-control" id="name" name="name" value="{{ current_user.name }}" maxlength="120" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input class="form-control" value="{{ current_user.email }}" disabled>
+      </div>
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" role="switch" id="sch" name="save_chat_history" value="1" {{ 'checked' if current_user.save_chat_history }}>
+        <label class="form-check-label" for="sch">Save my AI Companion chat history <small class="text-secondary d-block">Turning this off also deletes your saved conversations.</small></label>
+      </div>
+      <button class="btn btn-primary">Save changes</button>
+    </form>
+  </div>
+  <div class="card p-4 mb-4">
+    <h5>Change password</h5>
+    <form method="post" class="row g-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="password">
+      <div class="col-sm-6"><label class="form-label" for="cur">Current password</label><input class="form-control" id="cur" type="password" name="current" required autocomplete="current-password"></div>
+      <div class="col-sm-6"><label class="form-label" for="new">New password</label><input class="form-control" id="new" type="password" name="new" minlength="8" required autocomplete="new-password"></div>
+      <div class="col-12"><button class="btn btn-outline-primary">Update password</button></div>
+    </form>
+  </div>
+  <div class="card p-4 border-danger-subtle">
+    <h5 class="text-danger">Delete account</h5>
+    <p class="small text-secondary">This permanently deletes your account, mood entries, self-check results, chat history and appointment requests. This cannot be undone.</p>
+    <form method="post" class="row g-2 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="delete">
+      <div class="col-sm-8"><label class="form-label" for="cp">Enter your password to confirm</label><input class="form-control" id="cp" type="password" name="confirm_password" required autocomplete="current-password"></div>
+      <div class="col-sm-4"><button class="btn btn-danger w-100">Delete everything</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

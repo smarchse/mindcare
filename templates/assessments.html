@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Self-check{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="h2">Mental Health Self-Check</h1>
+  <p class="text-secondary" style="max-width:720px">Short, validated questionnaires that help you reflect on how you've been feeling over the last two weeks. Results are private to you.</p>
+  <div class="alert alert-info"><i class="bi bi-info-circle"></i> Self-checks are screening tools, <strong>not a diagnosis</strong>. Only a qualified professional can diagnose a mental health condition.</div>
+  <div class="row g-4 mb-5">
+    {% for key, a in assessments.items() %}
+    <div class="col-md-4">
+      <div class="card card-hover p-4 h-100 d-flex flex-column">
+        <span class="feature-icon {{ ['fi-blue','fi-teal','fi-amber'][loop.index0] }} mb-3"><i class="bi {{ ['bi-cloud-drizzle','bi-lightning','bi-sun'][loop.index0] }}"></i></span>
+        <h5>{{ a.name }}</h5>
+        <p class="small text-secondary">{{ a.about }}</p>
+        <p class="small mb-3"><i class="bi bi-list-check"></i> {{ a.questions|length }} questions · about {{ (a.questions|length / 3)|round(0, 'ceil')|int }} min</p>
+        <a href="{{ url_for('take_assessment', kind=key) }}" class="btn btn-primary mt-auto">Start</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% if current_user.is_authenticated %}
+  <div class="card p-4">
+    <h5>Your history</h5>
+    {% if history %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Date</th><th>Check</th><th>Score</th><th>Result</th></tr></thead>
+        <tbody>
+        {% for h in history %}
+          <tr><td>{{ h.created_at.strftime('%d %b %Y') }}</td><td>{{ assessments[h.kind].name }}</td>
+              <td>{{ h.score }}{% if h.kind == 'who5' %}%{% else %}/{{ assessments[h.kind].max }}{% endif %}</td><td>{{ h.band }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="text-secondary mb-0">Your results will appear here so you can see how things change over time.</p>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Learn{% endblock %}
+{% block content %}
+<section class="hero py-5">
+  <div class="container">
+    <h1>Mental Health Awareness</h1>
+    <p class="lead text-secondary mb-4">Understand common mental health challenges, learn the signs, and discover practical ways to cope.</p>
+    <form class="row g-2" method="get" role="search">
+      <div class="col-md-6">
+        <input class="form-control form-control-lg" type="search" name="q" value="{{ q }}" placeholder="Search articles (e.g. sleep, exams, anxiety)" aria-label="Search articles">
+      </div>
+      {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+      <div class="col-auto"><button class="btn btn-primary btn-lg">Search</button></div>
+    </form>
+  </div>
+</section>
+<div class="container py-4">
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('learn', q=q) }}" class="btn btn-sm {{ 'btn-primary' if not category else 'btn-outline-primary' }} rounded-pill">All topics</a>
+    {% for c in categories %}
+      <a href="{{ url_for('learn', category=c, q=q) }}" class="btn btn-sm {{ 'btn-primary' if c == category else 'btn-outline-primary' }} rounded-pill">{{ c }}</a>
+    {% endfor %}
+  </div>
+  {% if articles %}
+    <div class="row g-4">
+      {% for a in articles %}<div class="col-md-6 col-lg-4">{% include "_article_card.html" %}</div>{% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5 text-secondary">
+      <i class="bi bi-search fs-1"></i>
+      <p class="mt-2">No articles found. Try a different search or topic.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Crisis help{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 900px">
+  <div class="card p-4 p-lg-5 border-danger-subtle" style="background:#fff7f5">
+    <h1 class="text-danger"><i class="bi bi-life-preserver"></i> Need help right now?</h1>
+    <p class="lead">If you or someone else is in immediate danger, or you are thinking about ending your life, please contact emergency help now. You matter, and help is available.</p>
+    <div class="row g-3 my-2">
+      {% for h in HELPLINES %}
+      <div class="col-sm-6">
+        <a href="tel:{{ h.number }}" class="card p-3 h-100 text-decoration-none text-reset card-hover">
+          <div class="d-flex align-items-center gap-3">
+            <span class="display-6 fw-bold text-danger">{{ h.number }}</span>
+            <div><strong>{{ h.name }}</strong><div class="small text-secondary">{{ h.note }}</div></div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="small text-secondary mb-0">You can also go to the nearest hospital or health centre emergency department.</p>
+  </div>
+
+  <div class="row g-4 mt-2">
+    <div class="col-md-6">
+      <div class="card p-4 h-100">
+        <h4>If you are struggling</h4>
+        <ul class="mb-0">
+          <li>Tell someone you trust how you are feeling, right now if you can.</li>
+          <li>Move away from anything you could use to hurt yourself.</li>
+          <li>Go somewhere you feel safe, or stay with another person.</li>
+          <li>Focus on getting through the next few minutes. Try slow breathing: in for 4, out for 6.</li>
+          <li>Remember that intense feelings pass, even when it doesn't feel like it.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card p-4 h-100">
+        <h4>If you are worried about someone</h4>
+        <ul class="mb-0">
+          <li>Ask them directly if they are thinking about suicide. It does not put the idea in their head.</li>
+          <li>Listen without judgment and take them seriously.</li>
+          <li>Do not leave them alone if they are in immediate danger.</li>
+          <li>Help them contact emergency services or a counsellor.</li>
+          <li>Look after yourself too, and talk to someone about how you feel.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="text-center mt-4">
+    <a href="{{ url_for('relax') }}" class="btn btn-teal me-2"><i class="bi bi-wind"></i> Calming exercise</a>
+    <a href="{{ url_for('support') }}" class="btn btn-outline-primary"><i class="bi bi-person-heart"></i> Request a counsellor</a>
+  </div>
+</div>
+{% endblock %}

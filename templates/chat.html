@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}AI Companion{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card chat-wrap d-flex flex-column">
+        <div class="p-3 border-bottom d-flex align-items-center gap-2">
+          <span class="feature-icon fi-teal" style="width:42px;height:42px;font-size:1.2rem"><i class="bi bi-robot"></i></span>
+          <div class="flex-grow-1">
+            <strong>MindCare Companion</strong>
+            <div class="small text-secondary">{% if ai_on %}AI-powered supportive chat{% else %}Basic support mode (AI not configured){% endif %}</div>
+          </div>
+          {% if history %}
+          <form method="post" action="{{ url_for('chat_clear') }}" id="clearForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-secondary" id="clearBtn" type="button"><i class="bi bi-trash"></i> Clear</button>
+          </form>
+          {% endif %}
+        </div>
+        <div id="log" class="chat-log flex-grow-1 p-3 bg-soft" aria-live="polite">
+          <div class="d-flex mb-3"><div class="bubble assistant">
+            <p>Hi {{ current_user.name.split()[0] }}, I'm the MindCare Companion. 💙 This is a safe space to share how you're feeling. I can listen, share coping ideas, and help you find support.</p>
+            <p class="small text-secondary">I'm an AI, not a therapist, and I can't diagnose. If you're in danger, call <strong>112</strong>.</p>
+          </div></div>
+          {% for m in history %}
+            {% if m.content != '[not saved]' %}
+            <div class="d-flex mb-3"><div class="bubble {{ m.role }}">{% if m.role == 'assistant' %}{{ m.content | richtext }}{% else %}{{ m.content }}{% endif %}</div></div>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <div class="p-3 border-top">
+          <div id="suggestions" class="d-flex flex-wrap gap-2 mb-2">
+            {% for s in ["I feel stressed about exams", "I can't sleep well", "I feel lonely", "How do I calm anxiety?", "How can I help a friend?"] %}
+              <button type="button" class="btn btn-sm btn-outline-primary suggestion">{{ s }}</button>
+            {% endfor %}
+          </div>
+          <form id="chatForm" class="d-flex gap-2" autocomplete="off">
+            <label for="msg" class="visually-hidden">Your message</label>
+            <textarea id="msg" class="form-control" rows="1" maxlength="2000" placeholder="Type how you're feeling..." required></textarea>
+            <button class="btn btn-primary px-4" id="sendBtn" aria-label="Send"><i class="bi bi-send"></i></button>
+          </form>
+          <div class="small text-secondary mt-2">{% if current_user.save_chat_history %}Your chat is saved privately. <a href="{{ url_for('profile') }}">Change</a>{% else %}Chat history saving is off.{% endif %}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card p-4 mb-4" style="background:#fff7f5">
+        <h5 class="text-danger"><i class="bi bi-life-preserver"></i> Urgent help</h5>
+        <ul class="list-unstyled small mb-2">
+          {% for h in HELPLINES %}<li><strong>{{ h.number }}</strong> · {{ h.name }}</li>{% endfor %}
+        </ul>
+        <a href="{{ url_for('crisis') }}" class="small">Crisis guidance</a>
+      </div>
+      <div class="card p-4">
+        <h5>Things I can help with</h5>
+        <ul class="small mb-0">
+          <li>Talking through stress, worry or low mood</li>
+          <li>Coping and relaxation techniques</li>
+          <li>Study pressure and sleep problems</li>
+          <li>Understanding mental health topics</li>
+          <li>Finding professional support</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+window.CHAT_HISTORY = {{ history_json | tojson }};
+window.CHAT_URL = "{{ url_for('api_chat') }}";
+</script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

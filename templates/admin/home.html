@@ -1,0 +1,64 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Admin overview{% endblock %}
+{% block admin %}
+<h1 class="h3 mb-1">Overview</h1>
+<p class="text-secondary">Aggregated, anonymous platform statistics. Individual mood entries and chats are private to users.</p>
+{% if not ai_on %}
+<div class="alert alert-warning"><i class="bi bi-robot"></i> The AI Companion is running in <strong>basic offline mode</strong>. Set <code>ANTHROPIC_API_KEY</code> in your environment to enable AI replies.</div>
+{% endif %}
+<div class="row g-3 mb-4">
+  {% for label, val, icon in [('Users', stats.users, 'bi-people'), ('New this week', stats.new_users, 'bi-person-plus'), ('Mood check-ins', stats.moods, 'bi-emoji-smile'), ('Chat messages', stats.chats, 'bi-chat-dots'), ('Self-checks', stats.assessments, 'bi-clipboard2-pulse'), ('Articles', stats.articles, 'bi-journal-text'), ('Pending requests', stats.pending, 'bi-hourglass-split'), ('Crisis flags (7 days)', stats.flags_week, 'bi-exclamation-triangle')] %}
+  <div class="col-6 col-md-3">
+    <div class="card stat-card p-3 h-100">
+      <div class="small text-secondary"><i class="bi {{ icon }}"></i> {{ label }}</div>
+      <div class="stat">{{ val }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card p-4 h-100"><h5>New sign-ups (14 days)</h5><canvas id="signups" height="140"></canvas></div></div>
+  <div class="col-lg-5"><div class="card p-4 h-100"><h5>Mood distribution (all check-ins)</h5><canvas id="moods" height="180"></canvas></div></div>
+  <div class="col-lg-6">
+    <div class="card p-4 h-100">
+      <h5>Self-check results summary</h5>
+      {% if band_rows %}
+      <table class="table table-sm">
+        <thead><tr><th>Check</th><th>Result</th><th class="text-end">Count</th></tr></thead>
+        <tbody>{% for kind, band, n in band_rows %}<tr><td>{{ assessments[kind].name if kind in assessments else kind }}</td><td>{{ band }}</td><td class="text-end">{{ n }}</td></tr>{% endfor %}</tbody>
+      </table>
+      {% else %}<p class="text-secondary mb-0">No self-checks yet.</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-4 h-100">
+      <div class="d-flex justify-content-between"><h5>Pending appointment requests</h5><a href="{{ url_for('admin_appointments', status='pending') }}" class="small">View all</a></div>
+      {% if pending %}
+      <ul class="list-group list-group-flush">
+        {% for a in pending %}
+        <li class="list-group-item px-0 d-flex justify-content-between">
+          <span>{{ 'Anonymous user' if a.anonymous else a.user.name }} → {{ a.professional.name }}<br><small class="text-secondary">{{ a.preferred_date.strftime('%d %b') }} · {{ a.preferred_time }} · {{ a.mode }}</small></span>
+          <span class="small text-secondary">{{ a.created_at.strftime('%d %b') }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="text-secondary mb-0">No pending requests. 🎉</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('signups'), {
+  type: 'bar',
+  data: { labels: {{ signups | map(attribute=0) | list | tojson }}, datasets: [{ label: 'Sign-ups', data: {{ signups | map(attribute=1) | list | tojson }}, backgroundColor: '#4f6df5', borderRadius: 6 }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+new Chart(document.getElementById('moods'), {
+  type: 'doughnut',
+  data: { labels: ['Very low', 'Low', 'Okay', 'Good', 'Very good'], datasets: [{ data: {{ mood_dist | tojson }}, backgroundColor: ['#e03131', '#f08c00', '#adb5bd', '#2bb5a3', '#4f6df5'] }] },
+  options: { plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

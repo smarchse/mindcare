@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h1 class="h2 mb-1">Hello, {{ current_user.name.split()[0] }} 👋</h1>
+      <p class="text-secondary mb-0">Here's your wellbeing overview.</p>
+    </div>
+    {% if not logged_today %}
+      <a href="{{ url_for('mood') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> How are you today?</a>
+    {% else %}
+      <span class="badge bg-success-subtle text-success-emphasis p-2"><i class="bi bi-check-circle"></i> Mood logged today</span>
+    {% endif %}
+  </div>
+
+  {% if low_streak %}
+  <div class="alert alert-warning d-flex gap-3 align-items-start">
+    <i class="bi bi-heart fs-4"></i>
+    <div>
+      <strong>We've noticed your recent check-ins have been low.</strong>
+      It might help to talk to someone. You could <a href="{{ url_for('chat') }}">chat with the AI Companion</a>,
+      <a href="{{ url_for('support') }}">request a counsellor</a>, or reach out to someone you trust.
+      If you feel unsafe, please call <strong>112</strong> or <strong>114</strong>.
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3"><div class="card stat-card p-3 h-100">
+      <div class="small text-secondary">Avg mood (7 days)</div>
+      <div class="stat">{% if avg_mood %}{{ MOOD_EMOJI[avg_mood|round|int] }} {{ '%.1f'|format(avg_mood) }}{% else %}–{% endif %}</div>
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card p-3 h-100">
+      <div class="small text-secondary">Avg stress (7 days)</div>
+      <div class="stat">{% if avg_stress %}{{ '%.1f'|format(avg_stress) }}<small class="fs-6 text-secondary">/5</small>{% else %}–{% endif %}</div>
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card p-3 h-100">
+      <div class="small text-secondary">Self-checks taken</div>
+      <div class="stat">{{ current_user.assessments.count() }}</div>
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card p-3 h-100">
+      <div class="small text-secondary">Open support requests</div>
+      <div class="stat">{{ upcoming|length }}</div>
+    </div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">Mood & stress: last 14 days</h5>
+          <a href="{{ url_for('mood') }}" class="small">Open tracker</a>
+        </div>
+        <canvas id="dashChart" height="130" aria-label="Mood and stress chart" role="img"></canvas>
+        <p id="noData" class="text-secondary text-center my-4 d-none">No check-ins yet. <a href="{{ url_for('mood') }}">Log your first mood</a>.</p>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card p-4 h-100">
+        <h5>Quick actions</h5>
+        <div class="d-grid gap-2">
+          <a href="{{ url_for('chat') }}" class="btn btn-outline-primary text-start"><i class="bi bi-chat-heart"></i> Talk to the AI Companion</a>
+          <a href="{{ url_for('assessments') }}" class="btn btn-outline-primary text-start"><i class="bi bi-clipboard2-pulse"></i> Take a self-check</a>
+          <a href="{{ url_for('relax') }}" class="btn btn-outline-primary text-start"><i class="bi bi-wind"></i> Breathing exercise</a>
+          <a href="{{ url_for('support') }}" class="btn btn-outline-primary text-start"><i class="bi bi-person-heart"></i> Request a counsellor</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card p-4 h-100">
+        <h5>Latest self-check results</h5>
+        {% if last_assessments %}
+          <ul class="list-group list-group-flush">
+          {% for kind, a in last_assessments.items() %}
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span>{{ assessments[kind].name }}<br><small class="text-secondary">{{ a.created_at.strftime('%d %b %Y') }}</small></span>
+              <span class="text-end"><strong>{{ a.score }}</strong>{% if kind == 'who5' %}%{% endif %}<br><small class="text-secondary">{{ a.band }}</small></span>
+            </li>
+          {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-secondary">You haven't taken a self-check yet.</p>
+          <a href="{{ url_for('assessments') }}" class="btn btn-sm btn-primary">Start one</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card p-4 h-100">
+        <h5>Support requests</h5>
+        {% if upcoming %}
+          <ul class="list-group list-group-flush">
+          {% for ap in upcoming %}
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span>{{ ap.professional.name }}<br><small class="text-secondary">{{ ap.preferred_date.strftime('%a %d %b') }} {{ ap.preferred_time }} · {{ ap.mode }}</small></span>
+              <span class="badge align-self-center {{ 'bg-success' if ap.status == 'confirmed' else 'bg-warning text-dark' }}">{{ ap.status }}</span>
+            </li>
+          {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-secondary">No open requests.</p>
+        {% endif %}
+        {% if article %}
+        <hr>
+        <div class="small text-secondary mb-1">Suggested reading</div>
+        <a href="{{ url_for('article', slug=article.slug) }}" class="fw-bold">{{ article.title }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+fetch("{{ url_for('mood_data', days=14) }}").then(r => r.json()).then(d => {
+  if (!d.labels.length) { document.getElementById('dashChart').classList.add('d-none'); document.getElementById('noData').classList.remove('d-none'); return; }
+  new Chart(document.getElementById('dashChart'), {
+    type: 'line',
+    data: { labels: d.labels, datasets: [
+      { label: 'Mood', data: d.mood, borderColor: '#4f6df5', backgroundColor: 'rgba(79,109,245,.12)', fill: true, tension: .35 },
+      { label: 'Stress', data: d.stress, borderColor: '#e8590c', backgroundColor: 'transparent', borderDash: [5, 4], tension: .35 }
+    ]},
+    options: { scales: { y: { min: 1, max: 5, ticks: { stepSize: 1 } } }, plugins: { legend: { position: 'bottom' } } }
+  });
+});
+</script>
+{% endblock %}
